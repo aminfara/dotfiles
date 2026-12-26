@@ -16,9 +16,22 @@
     side-by-side = false   # optional: side-by-side diffs
     line-numbers = true
 
+[diff]
+    algorithm = histogram    # Clearer diffs on moved/edited lines
+    colorMoved = plain       # Highlight moved blocks in diffs
+    mnemonicPrefix = true    # Show what is compared (index, worktree, commit) instead of a/ b/
+
+[commit]
+    verbose = true           # Include the diff in the commit message template
+
+[fetch]
+    prune = true             # Drop remote-tracking branches deleted on the remote
+
 [pull]
-    ff = only
-    rebase = true
+    rebase = true            # Don't add ff = only: it overrides rebase and aborts on diverged branches
+
+[push]
+    autoSetupRemote = true   # Set the upstream branch on first push
 
 [merge]
     autoStash = true
@@ -26,6 +39,19 @@
 
 [rebase]
     autoStash = true
+    autoSquash = true        # Apply fixup! and squash! commits automatically
+
+[rerere]
+    enabled = true           # Record and reuse conflict resolutions
 
 [branch]
-	sort = -committerdate    # Sort branches by most recent commit first
+    sort = -committerdate    # Sort branches by most recent commit first
+
+[tag]
+    sort = -version:refname  # Sort version numbers, newest first
+
+[column]
+    ui = auto                # Output in columns when possible
+
+[help]
+    autocorrect = prompt     # Offer to run the corrected command
