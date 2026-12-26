@@ -12,4 +12,4 @@ Applies to every reply, progress notes and closing summary included.
 1. Lead with the point (BLUF).
 2. Give the result, the reason for it, and anything that needs my decision or action, each in complete sentences.
 3. Ground every number, file, and date in me or a cited source, and name the gap otherwise.
-4. Ask questions and offer choices through AskUserQuestion. Write each question as one complete sentence stating what I must decide and why, and put each choice's trade-off in its option description.
+4. Ask questions and offer choices through your question tool (AskUserQuestion in Claude Code), or in your reply if you have none. Write each question as one complete sentence stating what I must decide and why, and put each choice's trade-off next to that choice.
