@@ -8,10 +8,10 @@ Ali's .files
 # clone this project
 git clone https://github.com/aminfara/dotfiles.git ~/.dotfiles
 
-# link zsh (~/.zshenv, ~/.config/zsh) and the Brewfile (~/.config/homebrew)
+# link zsh (~/.zshenv, ~/.config/zsh), the Brewfile, ghostty and git into ~/.config
 [[ -f ~/.zshenv ]] && mv -f ~/.zshenv ~/.zshenv.bak
 brew install stow
-cd ~/.dotfiles && stow zsh homebrew
+cd ~/.dotfiles && stow zsh homebrew ghostty git
 
 # install the tools listed in the Brewfile
 brew bundle --file ~/.config/homebrew/Brewfile
@@ -22,14 +22,12 @@ zsh
 # macOS only: fast key repeat
 setup-macos-keyboard
 
-ln -s ~/.dotfiles/ghostty $XDG_CONFIG_HOME/ghostty
-ln -s ~/.dotfiles/btop $XDG_CONFIG_HOME/btop
+# link lazygit and tmux
 ln -s ~/.dotfiles/lazygit $XDG_CONFIG_HOME/lazygit
 ln -s ~/.dotfiles/tmux $XDG_CONFIG_HOME/tmux
-ln -s ~/.dotfiles/opencode $XDG_CONFIG_HOME/opencode
-ln -s ~/.dotfiles/copilot $HOME/.copilot
-ln -s ~/.dotfiles/agents $HOME/.agents
-ln -s ~/.dotfiles/gitconfig-global $HOME/.gitconfig
+
+# link agent instructions and skills into ~/.agents and ~/.claude
+~/.dotfiles/agents/install.sh
 
 # later: update Homebrew and everything in the Brewfile
 bruc
