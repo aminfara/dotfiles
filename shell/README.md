@@ -22,11 +22,7 @@ On macOS, install [Homebrew](https://brew.sh) before the first step, then make b
 chsh -s /bin/bash
 ```
 
-Open a new terminal and install the fish plugins:
-
-```fish
-install-fish-plugins
-```
+Open a new terminal. The first one installs the fish plugins, which takes a few seconds and needs access to GitHub. If that fails, fish still works, and you can run `install-fish-plugins` later.
 
 ## How it starts
 
@@ -158,7 +154,7 @@ when a long-running command finishes. Works on macOS and Linux.
 
 ## Plugins
 
-Managed by [fisher](https://github.com/jorgebucaran/fisher). See `fish_plugins` for the full list.
+Managed by [fisher](https://github.com/jorgebucaran/fisher). See `fish_plugins` for the full list. Run `install-fish-plugins` to update them.
 
 | Plugin | Purpose |
 |---|---|

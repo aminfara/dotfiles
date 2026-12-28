@@ -26,3 +26,16 @@ end
 if test "$TERM_PROGRAM" = vscode; and command -q code
     source (code --locate-shell-integration-path fish)
 end
+
+# First terminal on this machine: install the plugins. Tried only once, so being
+# offline never slows down later terminals. Updates stay manual.
+set -l tried ~/.local/state/shell/fish-plugins-tried
+if not functions -q fisher; and not test -e $tried; and isatty stdin
+    mkdir -p (path dirname $tried); and touch $tried
+    echo "First run: installing fish plugins..."
+    if install-fish-plugins >/dev/null
+        echo "Fish plugins installed."
+    else
+        echo "Could not install the fish plugins. Run install-fish-plugins to try again."
+    end
+end

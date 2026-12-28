@@ -9,7 +9,12 @@ bash_bin="${TEST_BASH:-/bin/bash}"
 work="$(mktemp -d "${TMPDIR:-/tmp}/shell-startup.XXXXXX")"
 home="$work/home"
 socket="shell-startup-$$"
-trap 'clean tmux -L "$socket" kill-server 2>/dev/null; rm -rf "$work"' EXIT
+cleanup() {
+  clean tmux -L "$socket" kill-server 2>/dev/null
+  sleep 1 # let the shells finish writing their history
+  rm -rf "$work"
+}
+trap cleanup EXIT
 failures=0
 
 for tool in fish stow tmux; do
@@ -58,6 +63,14 @@ mkdir -p "$home"
 stow --dir="$repo" --target="$home" --no-folding shell || exit 1
 echo 'export FROM_BASH=yes' >"$home/.config/shell/local.sh"
 
+# fish builds completions from man pages in the background unless this exists,
+# and would still be writing them during cleanup.
+mkdir -p "$home/.cache/fish/generated_completions" "$home/.local/share/fish/generated_completions"
+
+# Keep the plugin download out of every check except its own.
+tried="$home/.local/state/shell/fish-plugins-tried"
+mkdir -p "$(dirname "$tried")" && touch "$tried"
+
 # --- bash keeps scripts and desktop apps -------------------------------------
 report='echo "bash=${BASH_VERSION:+yes} env=${FROM_BASH:-no}"'
 check "bash -lc stays in bash, with the environment" "bash=yes env=yes" "$(clean "$bash_bin" -lc "$report" 2>&1)"
@@ -83,6 +96,12 @@ check "typing bash in fish stays in bash" "bash=[0-9]* " "$(cat "$work/2")"
 check "NO_FISH=1 stays in bash" "bash=[0-9]* " "$(cat "$work/3")"
 check "a shell opened by another program gets fish" "fish=[0-9]* *" "$(cat "$work/4")"
 check "fish starts without errors" "done " "$(cat "$work/5")"
+
+# --- first run without a network ---------------------------------------------
+# The marker is removed inside the terminal, so that terminal does not install.
+pane offline "rm $tried; env https_proxy=http://127.0.0.1:9 fish -ic 'echo opened' > OUT 2>&1" >"$work/7"
+check "an offline first run still opens fish" "First run: *Could not install the fish plugins.*opened " "$(cat "$work/7")"
+check "the plugin install is not tried again" "yes" "$([[ -e $tried ]] && echo yes)"
 
 # --- Omarchy -----------------------------------------------------------------
 if [[ -r /usr/share/omarchy/default/bash/rc ]]; then
