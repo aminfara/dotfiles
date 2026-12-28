@@ -26,6 +26,10 @@ _parent_is_fish() {
 if [[ -z ${BASH_EXECUTION_STRING:-} && -z ${NO_FISH:-} && ${TERM:-dumb} != dumb && -t 0 && -t 1 ]] &&
   command -v fish >/dev/null && ! _parent_is_fish; then
   # Not --login: bash has done that work, and a login fish reorders PATH on macOS.
+  # TODO: remove this branch once the Claude desktop terminal answers fish's startup
+  # query. Until then fish waits 10 seconds in every new tab and prints a warning.
+  # https://github.com/anthropics/claude-code/issues/109546
+  [[ ${TERM_PROGRAM:-} == claude-desktop ]] && exec fish --features no-query-term
   exec fish
 fi
 unset -f _parent_is_fish

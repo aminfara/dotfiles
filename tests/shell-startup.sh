@@ -89,12 +89,14 @@ pane terminal "$fish_report" >"$work/1" &
 pane bash_in_fish bash "$bash_report" >"$work/2" &
 pane opt_out 'env NO_FISH=1 sh -c "exec $SHELL"' "$bash_report" >"$work/3" &
 pane nested 'sh -c "$SHELL; true"' "$fish_report" >"$work/4" &
+pane claude 'env TERM_PROGRAM=claude-desktop sh -c "$SHELL; true"' 'status test-feature query-term; echo "query-term=$status" > OUT' >"$work/8" &
 pane fish_errors 'fish -ic true > OUT 2>&1; echo done >> OUT' >"$work/5" &
 wait
 check "a terminal gets fish, the bash environment and SHELL=bash" "fish=[0-9]* env=yes shell=$bash_bin " "$(cat "$work/1")"
 check "typing bash in fish stays in bash" "bash=[0-9]* " "$(cat "$work/2")"
 check "NO_FISH=1 stays in bash" "bash=[0-9]* " "$(cat "$work/3")"
 check "a shell opened by another program gets fish" "fish=[0-9]* *" "$(cat "$work/4")"
+check "the Claude desktop terminal gets fish without terminal queries" "query-term=1 " "$(cat "$work/8")"
 check "fish starts without errors" "done " "$(cat "$work/5")"
 
 # --- first run without a network ---------------------------------------------
