@@ -159,7 +159,7 @@ Managed by [fisher](https://github.com/jorgebucaran/fisher). See `fish_plugins` 
 | Plugin | Purpose |
 |---|---|
 | `PatrickF1/fzf.fish` | fzf key bindings |
-| `jorgebucaran/autopair.fish` | Auto-close brackets and quotes |
+| `jorgebucaran/autopair.fish@1.0.4` | Auto-close brackets and quotes. Pinned because 2.x needs fish 4.1, and Debian 13 has 4.0 |
 | `franciscolourenco/done` | Desktop notifications for long commands |
 
 ## Other stuff
