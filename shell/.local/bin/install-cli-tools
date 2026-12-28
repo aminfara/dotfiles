@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+# Install the CLI tools this setup uses, with Homebrew when it is there and
+# otherwise with pacman (Arch) or apt (Debian, Ubuntu).
+# Safe to re-run. Works on bash 3.2, the version macOS ships.
+#
+# Usage: install-cli-tools [--dry-run]
+set -euo pipefail
+
+# Package name per manager. "-" means that manager has no package for the tool.
+# brew               arch               deb
+tools='
+bat                  bat                bat
+btop                 btop               btop
+-                    curl               curl
+eza                  eza                eza
+fd                   fd                 fd-find
+fish                 fish               fish
+fzf                  fzf                fzf
+gh                   github-cli         gh
+git                  git                git
+git-delta            git-delta          git-delta
+jq                   jq                 jq
+just                 just               just
+lazygit              lazygit            lazygit
+markdownlint-cli2    markdownlint-cli2  -
+mise                 mise               mise
+neovim               neovim             neovim
+ripgrep              ripgrep            ripgrep
+shellcheck           shellcheck         shellcheck
+shfmt                shfmt              shfmt
+sqlite               sqlite             sqlite3
+starship             starship           starship
+stow                 stow               stow
+stylua               stylua             -
+tmux                 tmux               tmux
+tree                 tree               tree
+uv                   uv                 uv
+vivid                vivid              vivid
+wget                 wget               wget
+yazi                 yazi               yazi
+yq                   go-yq              -
+zoxide               zoxide             zoxide
+'
+
+dry_run=
+case ${1:-} in
+  '') ;;
+  --dry-run) dry_run=1 ;;
+  *)
+    echo "Usage: install-cli-tools [--dry-run]" >&2
+    exit 2
+    ;;
+esac
+
+run() {
+  echo "+ $*"
+  [[ -n $dry_run ]] || "$@"
+}
+
+as_root() {
+  if ((EUID == 0)); then run "$@"; else run sudo "$@"; fi
+}
+
+# Print one column of the table, without the "-" entries.
+packages() {
+  awk -v column="$1" 'NF && $column != "-" { print $column }' <<<"$tools"
+}
+
+# Homebrew may be installed but not on PATH yet, on a new machine.
+find_brew() {
+  local candidate
+  for candidate in "$(command -v brew || true)" /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+    if [[ -n $candidate && -x $candidate ]]; then
+      echo "$candidate"
+      return
+    fi
+  done
+  return 1
+}
+
+install_with_pacman() {
+  local missing
+  # -T also accepts a package that provides the name, such as Omarchy's mise-bin.
+  missing=$(packages 2 | xargs pacman -T || true)
+  if [[ -z $missing ]]; then
+    echo "All tools are already installed."
+    return
+  fi
+  # shellcheck disable=SC2086 # one word per package
+  as_root pacman -S --needed --noconfirm $missing
+}
+
+# Debian installs bat as batcat and fd as fdfind. Give them their usual names.
+link_debian_name() {
+  local debian_name="$1" name="$2"
+  command -v "$debian_name" >/dev/null || return 0
+  [[ -e $HOME/.local/bin/$name ]] && return 0
+  run mkdir -p "$HOME/.local/bin"
+  run ln -s "$(command -v "$debian_name")" "$HOME/.local/bin/$name"
+}
+
+install_with_apt() {
+  local package available="" unavailable=""
+  as_root apt-get update
+  for package in $(packages 3); do
+    if [[ -n $(apt-cache madison "$package") ]]; then
+      available+=" $package"
+    else
+      unavailable+=" $package"
+    fi
+  done
+
+  # shellcheck disable=SC2086 # one word per package
+  as_root apt-get install -y $available
+  link_debian_name batcat bat
+  link_debian_name fdfind fd
+
+  unavailable+=" $(awk 'NF && $3 == "-" { printf "%s ", $1 }' <<<"$tools")"
+  echo "Not packaged by this release, so not installed:$unavailable"
+}
+
+if brew=$(find_brew); then
+  # shellcheck disable=SC2046 # one word per package
+  run "$brew" install --formula $(packages 1)
+elif command -v pacman >/dev/null; then
+  install_with_pacman
+elif command -v apt-get >/dev/null; then
+  install_with_apt
+else
+  echo "install-cli-tools: needs Homebrew, pacman or apt" >&2
+  exit 1
+fi

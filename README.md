@@ -8,19 +8,28 @@ Ali's .files
 # clone this project
 git clone https://github.com/aminfara/dotfiles.git ~/.dotfiles
 
-# link zsh (~/.zshenv, ~/.config/zsh), the Brewfile, ghostty and git into ~/.config
-[[ -f ~/.zshenv ]] && mv -f ~/.zshenv ~/.zshenv.bak
-brew install stow
-cd ~/.dotfiles && stow zsh homebrew ghostty git
+cd ~/.dotfiles
 
-# install the tools listed in the Brewfile
+# install the command line tools (brew, pacman or apt)
+shell/.local/bin/install-cli-tools
+
+# link bash and fish; shell/README.md has the macOS and plugin steps
+mv ~/.bashrc ~/.bashrc.bak
+mv ~/.bash_profile ~/.bash_profile.bak
+stow shell
+
+# link ghostty and git into ~/.config
+stow ghostty git
+
+# macOS only: the full Brewfile, apps and fonts included
+stow homebrew
 brew bundle --file ~/.config/homebrew/Brewfile
 
-# start a new zsh session
-zsh
-
-# macOS only: fast key repeat
+# macOS only: fast key repeat (run in fish)
 setup-macos-keyboard
+
+# optional: the older zsh setup
+stow zsh
 
 # link lazygit and tmux
 ln -s ~/.dotfiles/lazygit $XDG_CONFIG_HOME/lazygit

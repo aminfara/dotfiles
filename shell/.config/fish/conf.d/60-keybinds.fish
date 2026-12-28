@@ -2,14 +2,15 @@
 
 status is-interactive; or return
 
-# Ctrl-Alt-H — toggle `help` on the current command line.
+# Ctrl-G — toggle `help` on the current command line.
 # Behaviour:
 #   • Prompt has text starting with `help ` → strip the `help ` prefix.
 #   • Prompt has other text                 → run `help <text>`.
 #   • Prompt is empty and last command was
 #     `help X`                              → put `X` back on the prompt.
 #   • Prompt is empty otherwise             → do nothing.
-# Note: needs a terminal that forwards Ctrl-Alt-* (Ghostty ✓, VSCode ✗).
+# No Alt or Super here: on Omarchy, right Alt starts dictation and Super-Ctrl-H
+# opens the hardware menu.
 function _help_current_cmd
     set -l cmd (commandline | string trim)
 
@@ -33,4 +34,4 @@ function _help_current_cmd
         commandline -f execute
     end
 end
-bind ctrl-alt-h _help_current_cmd
+bind ctrl-g _help_current_cmd

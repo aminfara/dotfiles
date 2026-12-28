@@ -19,7 +19,7 @@ end
 
 # --- brew -----------------------------------------------------------------
 if command -q brew
-    abbr -a bruc 'brew update && brew upgrade  --yes && brew cleanup'
+    abbr -a bruc 'brew update && brew bundle --file ~/.config/homebrew/Brewfile && brew upgrade --yes && brew cleanup'
 end
 
 # --- lazygit -----------------------------------------------------------------
@@ -39,6 +39,7 @@ if command -q eza
     alias ll 'eza --group-directories-first --icons -l'
     alias la 'eza --group-directories-first --icons -al'
     alias l 'eza --group-directories-first --icons -aal'
+    alias lt 'eza --group-directories-first --icons --tree --level=2 --git-ignore --ignore-glob=".git|node_modules"'
 end
 
 # --- zoxide — alias (not abbr) so history records `cd`. ---------------------
